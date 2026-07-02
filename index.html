@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>想不想和我打电话</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 30%, #e8eaf6 60%, #e0f7fa 100%);
+            font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 漂浮小装饰 */
+        .floating-emoji {
+            position: fixed;
+            font-size: 24px;
+            opacity: 0.25;
+            pointer-events: none;
+            animation: floatUp 8s ease-in-out infinite;
+        }
+        @keyframes floatUp {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            padding: 20px;
+        }
+
+        .question {
+            font-size: 36px;
+            font-weight: 700;
+            color: #5c3d6e;
+            margin-bottom: 50px;
+            text-shadow: 2px 2px 8px rgba(92, 61, 110, 0.15);
+            letter-spacing: 2px;
+        }
+
+        .question .heart {
+            display: inline-block;
+            animation: heartBeat 1.2s ease-in-out infinite;
+        }
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.25); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            min-height: 160px;
+            position: relative;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: inherit;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #ff6b9d, #c44dff);
+            color: white;
+            font-size: 24px;
+            padding: 18px 50px;
+            z-index: 2;
+        }
+
+        .btn-yes:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 8px 25px rgba(196, 77, 255, 0.35);
+        }
+
+        .btn-no {
+            background: linear-gradient(135deg, #a0a0a0, #7a7a7a);
+            color: white;
+            font-size: 20px;
+            padding: 14px 36px;
+            z-index: 1;
+        }
+
+        .btn-no:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        /* 表情包弹窗 */
+        .sticker-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .sticker-overlay.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .sticker-box {
+            background: white;
+            border-radius: 30px;
+            padding: 40px 50px 35px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-width: 90vw;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .sticker-emoji {
+            font-size: 100px;
+            line-height: 1.4;
+            display: block;
+        }
+
+        .sticker-img {
+            display: block;
+            margin: 0 auto;
+            object-fit: contain;
+        }
+
+        .sticker-label {
+            font-size: 18px;
+            color: #666;
+            margin-top: 12px;
+        }
+
+        .sticker-box .btn-close {
+            margin-top: 20px;
+            padding: 10px 40px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #ff6b9d, #c44dff);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-family: inherit;
+        }
+
+        .sticker-box .btn-close:hover {
+            transform: scale(1.05);
+        }
+
+        /* 彩带庆祝效果 */
+        .confetti-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .question {
+                font-size: 24px;
+                margin-bottom: 35px;
+            }
+            .btn-group {
+                gap: 20px;
+                min-height: 120px;
+            }
+            .btn-yes {
+                font-size: 20px;
+                padding: 14px 35px;
+            }
+            .btn-no {
+                font-size: 16px;
+                padding: 10px 25px;
+            }
+            .sticker-emoji {
+                font-size: 70px;
+            }
+            .sticker-img {
+                max-width: 200px;
+                max-height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景漂浮装饰 -->
+    <div class="floating-emoji" style="top:10%;left:8%;animation-delay:0s;">🌸</div>
+    <div class="floating-emoji" style="top:20%;right:12%;animation-delay:1.5s;">💕</div>
+    <div class="floating-emoji" style="bottom:25%;left:10%;animation-delay:3s;">✨</div>
+    <div class="floating-emoji" style="bottom:15%;right:8%;animation-delay:4.5s;">🌙</div>
+    <div class="floating-emoji" style="top:45%;left:5%;animation-delay:2s;">⭐</div>
+    <div class="floating-emoji" style="top:50%;right:5%;animation-delay:5s;">💫</div>
+
+    <div class="container">
+        <div class="question">
+            <span class="heart">💖</span>
+            你想不想和我打电话？
+            <span class="heart">💖</span>
+        </div>
+        <div class="btn-group" id="btnGroup">
+            <button class="btn btn-yes" id="btnYes" onclick="onYes()">想 💕</button>
+            <button class="btn btn-no" id="btnNo" onclick="onNo()">不想 😅</button>
+        </div>
+    </div>
+
+    <!-- 表情包弹窗 -->
+    <div class="sticker-overlay" id="stickerOverlay">
+        <div class="sticker-box">
+            <span class="sticker-emoji" id="stickerEmoji" style="display:none;">😻</span>
+            <img class="sticker-img" id="stickerImg" style="display:none; max-width:250px; max-height:250px; border-radius:15px;">
+            <div class="sticker-label" id="stickerLabel">喵~ 你最好啦！</div>
+            <button class="btn-close" onclick="closeSticker()">🥰 贴贴~</button>
+        </div>
+    </div>
+
+    <!-- 彩带容器 -->
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <script>
+        // ====== 自定义表情包 ======
+        // 支持两种格式：
+        //   用 Emoji —— { emoji: '😻', label: '描述文字' }
+        //   用图片 —— { img: '你的图片.png', label: '描述文字' }
+        // 也可以混着用！
+        const stickers = [
+            // ---- Emoji 版（默认） ----
+            { emoji: '😻', label: '喵喵开心到飞起~！❤️' },
+            { emoji: '🥺', label: '真的吗？好感动呜…' },
+            { emoji: '😽', label: '啾咪~ 等你电话哦！' },
+            { emoji: '🐱', label: 'ฅ^•ﻌ•^ฅ 喵~' },
+            { emoji: '💖', label: '心动值爆表啦！' },
+            { emoji: '✨', label: '星星眼期待中✨' },
+            { emoji: '🥰', label: '好耶好耶好耶！转圈圈~' },
+            { emoji: '😳', label: '诶嘿嘿…有点害羞呢' },
+            { emoji: '🌟', label: '你最好啦！超级喜欢！' },
+            { emoji: '🎀', label: '打扮得漂漂亮亮等你~' },
+            { emoji: '💕', label: '粉色泡泡冒出来啦💕' },
+            { emoji: '😊', label: '乖巧坐好等电话📱' },
+            { emoji: '🌸', label: '猫咪打滚滚~ 开心！' },
+            { emoji: '🎶', label: '哼着小曲儿等你♫' },
+            { emoji: '🫶', label: '爱心发射！biu biu biu~' },
+            { emoji: '🌷', label: '送你一朵小花花🌷' },
+
+            // ---- 图片版（取消下面注释，把图片放到 index.html 同目录就能用）----
+            // { img: 'sticker1.png', label: '你的自定义表情1' },
+            // { img: 'sticker2.jpg', label: '你的自定义表情2' },
+            // { img: 'sticker3.gif', label: 'GIF动图也可以用哦' },
+        ];
+
+        let noClickCount = 0;
+        const MIN_NO_SIZE = 0.05;     // 最小缩小到 5%
+        const MAX_YES_GROWTH = 15;     // 最大放大倍数
+
+        function onYes() {
+            // 选一个随机表情包
+            const idx = Math.floor(Math.random() * stickers.length);
+            const s = stickers[idx];
+
+            const emojiEl = document.getElementById('stickerEmoji');
+            const imgEl = document.getElementById('stickerImg');
+
+            // 判断是图片还是 Emoji
+            if (s.img) {
+                // 图片模式
+                emojiEl.style.display = 'none';
+                imgEl.style.display = 'block';
+                imgEl.src = s.img;
+                imgEl.alt = s.label;
+            } else {
+                // Emoji 模式
+                imgEl.style.display = 'none';
+                emojiEl.style.display = 'block';
+                emojiEl.textContent = s.emoji || '😻';
+            }
+
+            document.getElementById('stickerLabel').textContent = s.label;
+
+            // 展示弹窗
+            const overlay = document.getElementById('stickerOverlay');
+            overlay.classList.add('show');
+
+            // 彩带庆祝 🎉
+            launchConfetti();
+        }
+
+        function closeSticker() {
+            document.getElementById('stickerOverlay').classList.remove('show');
+        }
+
+        function onNo() {
+            noClickCount++;
+
+            const btnYes = document.getElementById('btnYes');
+            const btnNo = document.getElementById('btnNo');
+
+            // 计算缩放比例
+            // 不想按钮: 每次缩小到当前的 85%，但有下限
+            const noScale = Math.max(Math.pow(0.85, noClickCount), MIN_NO_SIZE);
+            // 想按钮: 每次放大到当前的 120%，但有上限
+            const yesScale = Math.min(Math.pow(1.20, noClickCount), MAX_YES_GROWTH);
+
+            // 应用缩放（基于初始尺寸）
+            const noFontSize = Math.max(20 * noScale, 2);
+            const noPaddingH = Math.max(36 * noScale, 4);
+            const noPaddingV = Math.max(14 * noScale, 2);
+
+            btnNo.style.transform = `scale(${noScale})`;
+            btnNo.style.fontSize = `${Math.max(20 * noScale, 2)}px`;
+            btnNo.style.padding = `${Math.max(14 * noScale, 2)}px ${Math.max(36 * noScale, 4)}px`;
+            btnNo.style.opacity = Math.min(1, noScale * 3);
+            btnNo.style.borderRadius = `${Math.max(20 * noScale, 2)}px`;
+
+            // 想按钮变大
+            btnYes.style.transform = `scale(${yesScale})`;
+            btnYes.style.zIndex = 99;
+
+            // 当想按钮放大到一定程度，让它浮动到不想按钮上方
+            if (yesScale > 2.5) {
+                // 调整布局让想按钮覆盖不想按钮
+                btnYes.style.position = 'relative';
+                // 想按钮向左移动，覆盖不想按钮区域
+                const overlapOffset = (yesScale - 1) * 20;
+                btnYes.style.marginRight = `-${Math.min(overlapOffset, 80)}px`;
+            }
+
+            // 当不想按钮小到快看不见时，直接隐藏
+            if (noScale < 0.08) {
+                btnNo.style.display = 'none';
+            }
+
+            // 如果已经点了很多次，小彩蛋
+            if (noClickCount === 5) {
+                createFloatingText('别挣扎啦~点想吧！🥺');
+            } else if (noClickCount === 10) {
+                createFloatingText('呜呜…你就点一下想嘛😭');
+            } else if (noClickCount === 15) {
+                createFloatingText('想按钮已经占领世界啦！💪');
+            }
+        }
+
+        function createFloatingText(text) {
+            const el = document.createElement('div');
+            el.textContent = text;
+            el.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                font-size: 24px;
+                font-weight: 700;
+                color: #c44dff;
+                pointer-events: none;
+                z-index: 100;
+                animation: floatUp 2s ease-out forwards;
+                text-shadow: 0 2px 10px rgba(196,77,255,0.3);
+            `;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 2000);
+        }
+
+        // ====== 彩带效果 ======
+        function launchConfetti() {
+            const container = document.getElementById('confettiContainer');
+            const colors = ['#ff6b9d', '#c44dff', '#ffd93d', '#6bcbff', '#ff8a5c', '#a8e6cf', '#ffcad4'];
+
+            for (let i = 0; i < 60; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti';
+                el.style.left = Math.random() * 100 + '%';
+                el.style.background = colors[Math.floor(Math.random() * colors.length)];
+                el.style.width = (Math.random() * 8 + 4) + 'px';
+                el.style.height = (Math.random() * 8 + 4) + 'px';
+                el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                el.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                el.style.animationDelay = (Math.random() * 0.8) + 's';
+                container.appendChild(el);
+            }
+
+            // 自动清除
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 4000);
+        }
+
+        // 点击弹窗外部关闭
+        document.getElementById('stickerOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeSticker();
+        });
+    </script>
+
+</body>
+</html>
